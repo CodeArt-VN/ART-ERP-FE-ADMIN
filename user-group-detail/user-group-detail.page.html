@@ -53,26 +53,62 @@
 							</ion-col>
 
 							<ion-col size="12" size-sm size-xl="8">
-								<app-data-table class="box-shadow responsive" *ngIf="item.TitlePosition?.length > 0" [rows]="item.TitlePosition">
-									<datatable-column class="col-name" property="IDBranch">
+								<app-data-table class="box-shadow responsive" *ngIf="item.TitlePosition?.length > 0 || pageConfig.canEdit" [rows]="item.TitlePosition">
+									<datatable-column class="col-name" name="Title position" property="IDBranch">
 										<ng-template let-i="row" datatable-cell-template>
 											<app-branch-breadcrumbs
 												[Id]="i.IDBranch"
 												[Items]="this.titlePositions"
-												*ngIf="i.IDBranch"
+												*ngIf="!i?.isAdd && i.IDBranch"
 											></app-branch-breadcrumbs>
+											<ng-container *ngIf="i?.isAdd" [formGroup]="i?._formGroup">
+												<ng-select
+													formControlName="IDBranch"
+													appendTo="#ng-select-holder"
+													class="c-input"
+													(change)="changeTitlePosition($event, i?._formGroup)"
+													[labelForId]="'IDBranch'+i?.Id"
+													[items]="i?._formGroup.controls._TitlePositionDataSource.value"
+													[clearable]="false"
+													[virtualScroll]="true"
+													bindLabel="Name"
+													bindValue="Id"
+													placeholder="{{'Select job title' | translate}}"
+												>
+													<ng-template ng-label-tmp let-item="item">
+														<div>
+															<span [title]="item.Name">{{ item.Name }}</span>
+														</div>
+													</ng-template>
+													<ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+														<div *ngIf="item">
+															<div>
+																<span *ngFor="let l of item.levels">&nbsp;&nbsp;&nbsp;</span>
+																<ion-text [color]="item.Type == 'Company' ? 'primary' : 'dark'" [ngOptionHighlight]="search">{{ item.Name }}</ion-text>
+															</div>
+														</div>
+													</ng-template>
+												</ng-select>
+											</ng-container>
 										</ng-template>
 									</datatable-column>
-									<datatable-column class="col-icon" property="Id" *ngIf="pageConfig.canEdit || pageConfig.canDelete">
+									<datatable-column class="col-icon" name="" property="Id" *ngIf="pageConfig.canEdit || pageConfig.canDelete">
+										<ng-template datatable-header-template>
+											<ion-button
+												*ngIf="pageConfig.canEdit"
+												size="small"
+												fill="clear"
+												[title]="'Add title position' | translate"
+												(click)="addTitlePosition()"
+											>
+												<ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+											</ion-button>
+										</ng-template>
 										<ng-template let-i="row" datatable-cell-template>
 											<ion-icon color="danger" (click)="removeTitlePosition(i)" class="min-btn" name="trash-outline"></ion-icon>
 										</ng-template>
 									</datatable-column>
 								</app-data-table>
-								<ion-button fill="clear" size="small" *ngIf="pageConfig.canEdit" (click)="presentPopoverTitlePosition($event, null)">
-									<ion-icon slot="start" name="add-circle-outline"></ion-icon>
-									{{'Add title position' | translate}}
-								</ion-button>
 							</ion-col>
 						</ion-row>
 
@@ -84,8 +120,8 @@
 							</ion-col>
 
 							<ion-col size="12" size-sm size-xl="8">
-								<app-data-table class="box-shadow responsive" *ngIf="item.UserAccount?.length > 0" [rows]="item.UserAccount">
-									<datatable-column class="col-name" property="Id">
+								<app-data-table class="box-shadow responsive" *ngIf="item.UserAccount?.length > 0 || pageConfig.canEdit" [rows]="item.UserAccount">
+									<datatable-column class="col-name" name="User account" property="Id">
 										<ng-template let-i="row" datatable-cell-template>
 											<ion-avatar class="avatar" slot="start">
 												<ion-img #img [src]="i?.Avatar" (ionError)="img.src = 'assets/avartar-empty.jpg'"></ion-img>
@@ -130,16 +166,23 @@
 											</ng-container>
 										</ng-template>
 									</datatable-column>
-									<datatable-column class="col-icon" property="Id" *ngIf="pageConfig.canEdit || pageConfig.canDelete">
+									<datatable-column class="col-icon" name="" property="Id" *ngIf="pageConfig.canEdit || pageConfig.canDelete">
+										<ng-template datatable-header-template>
+											<ion-button
+												*ngIf="pageConfig.canEdit"
+												size="small"
+												fill="clear"
+												[title]="'Add user account' | translate"
+												(click)="addUserAccount()"
+											>
+												<ion-icon slot="icon-only" name="add-circle-outline"></ion-icon>
+											</ion-button>
+										</ng-template>
 										<ng-template let-i="row" datatable-cell-template>
 											<ion-icon color="danger" (click)="removeUserAccount(i)" class="min-btn" name="trash-outline"></ion-icon>
 										</ng-template>
 									</datatable-column>
 								</app-data-table>
-								<ion-button fill="clear" size="small" *ngIf="pageConfig.canEdit" (click)="addUserAccount()">
-									<ion-icon slot="start" name="add-circle-outline"></ion-icon>
-									{{'Add user account' | translate}}
-								</ion-button>
 							</ion-col>
 						</ion-row>
 
@@ -168,44 +211,5 @@
 			</div>
 		</div>
 	</div>
-	<ion-popover class="w300" #popoverTitlePosition [isOpen]="isPopoverTitlePositionOpen" (didDismiss)="isPopoverTitlePositionOpen = false">
-		<ng-template>
-			<ion-content scroll-y="false">
-				<ion-list lines="none">
-					<div class="ion-padding">
-						<form [formGroup]="formGroupTitle">
-							<div class="c-control">
-								<ng-select
-									appendTo="#ng-select-holder"
-									formControlName="IDBranch"
-									class="c-input"
-									#TitlePosition
-									labelForId="TitlePosition"
-									[items]="titlePositions"
-									[virtualScroll]="true"
-									bindLabel="Name"
-									bindValue="Id"
-									[clearable]="false"
-								>
-									<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-										<div *ngIf="i">
-											<div>
-												<span *ngFor="let l of i.levels">&nbsp;&nbsp;&nbsp;</span>
-												<ion-text [color]="i.Type == 'Company' ? 'primary' : 'dark'" [ngOptionHighlight]="search">{{ i.Name }}</ion-text>
-											</div>
-										</div>
-									</ng-template>
-								</ng-select>
-							</div>
-
-							<div class="c-control">
-								<ion-button color="primary" expand="block" (click)="onTitlePositionChange($event, formGroupTitle)"> {{ 'Select job title' | translate }} </ion-button>
-							</div>
-						</form>
-					</div>
-				</ion-list>
-			</ion-content>
-		</ng-template>
-	</ion-popover>
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

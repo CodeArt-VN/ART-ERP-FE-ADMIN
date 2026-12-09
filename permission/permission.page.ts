@@ -7,7 +7,7 @@ import { BRA_BranchProvider, SYS_AccountGroupProvider, SYS_FormProvider, SYS_Per
 import { lib } from 'src/app/services/static/global-functions';
 import { FormDetailPage } from '../form-detail/form-detail.page';
 import { environment } from 'src/environments/environment';
-import { isForOfStatement } from 'typescript';
+import { resolveAccountGroupList, resolvePermissionFormSource } from './permission.util';
 
 @Component({
 	selector: 'app-permission',
@@ -65,19 +65,20 @@ export class PermissionPage extends PageBase {
 
 	deparmentList = [];
 	preLoadData(event = null) {
-		if (this.pageConfig.canViewAllData) {
-			Promise.all([this.formProvider.read(this.formQuery), this.accountGroupProvider.read(this.formQuery)]).then((values: any) => {
+		const formPromise = this.pageConfig.canViewAllData ? this.formProvider.read(this.formQuery) : Promise.resolve(null);
+		const groupPromise = this.accountGroupProvider.read(this.formQuery);
+
+		Promise.all([formPromise, groupPromise]).then((values: any) => {
+			if (resolvePermissionFormSource(this.pageConfig.canViewAllData, values[0]?.data, this.env.user?.Forms) === 'api') {
 				this.buildFlatTree(values[0]['data'], this.formList, false).then((resp: any) => {
 					this.formList = resp;
 				});
-				if (values[1] && values[1].data) this.accountGroupList = values[1].data;
-
-				super.preLoadData(event);
-			});
-		} else {
-			this.formList = lib.cloneObject(this.env.user.Forms);
+			} else {
+				this.formList = lib.cloneObject(this.env.user.Forms);
+			}
+			this.accountGroupList = resolveAccountGroupList(values[1]);
 			super.preLoadData(event);
-		}
+		});
 	}
 
 	loadData(event) {
