@@ -1,4 +1,7 @@
 import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { WMS_PriceListService } from 'src/app/pages/WMS/.services/wms-price-list.service';
+import { WMS_ItemService } from 'src/app/pages/WMS/.services/wms-item.service';
+import { WMS_PriceListDetailService } from 'src/app/pages/WMS/.services/wms-price-list-detail.service';
 import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
@@ -7,15 +10,12 @@ import {
 	CRM_BusinessPartnerGroupProvider,
 	CRM_ContactProvider,
 	SYS_CurrencyProvider,
-	WMS_PriceListDetailProvider,
-	WMS_PriceListProvider,
-	WMS_PriceListVersionProvider,
+		WMS_PriceListVersionProvider,
 	WMS_PriceListVersionDetailProvider,
 } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
 import { NgSelectConfig } from '@ng-select/ng-select';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { lib } from 'src/app/services/static/global-functions';
 
 @Component({
@@ -28,8 +28,9 @@ export class PriceListDetailPage extends PageBase {
 	@ViewChild('importfile') importfile: any;
 
 	constructor(
-		public pageProvider: WMS_PriceListProvider,
-		public priceListDetailProvider: WMS_PriceListDetailProvider,
+		public pageProvider: WMS_PriceListService,
+		public itemService: WMS_ItemService,
+		public priceListDetailProvider: WMS_PriceListDetailService,
 		public businessPartnerProvider: CRM_ContactProvider,
 		public businessPartnerGroupProvider: CRM_BusinessPartnerGroupProvider,
 		public currencyProvider: SYS_CurrencyProvider,
@@ -83,23 +84,6 @@ export class PriceListDetailPage extends PageBase {
 			Versions: this.formBuilder.array([]),
 		});
 
-		Object.assign(pageProvider, {
-			importPriceList(fileToUpload: File, id) {
-				const formData: FormData = new FormData();
-				formData.append('fileKey', fileToUpload, fileToUpload.name);
-				return new Promise((resolve, reject) => {
-					this.commonService
-						.connect('UPLOAD', ApiSetting.apiDomain('WMS/PriceList/ImportPriceList/' + id), formData)
-						.toPromise()
-						.then((data) => {
-							resolve(data);
-						})
-						.catch((err) => {
-							reject(err);
-						});
-				});
-			},
-		});
 	}
 
 	basePriceList = [];
@@ -134,7 +118,7 @@ export class PriceListDetailPage extends PageBase {
 
 	calcPriceListVersion(id) {
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'WMS/PriceList/CalculatePriceListVersionDetail', {Id : parseInt(id)}).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.calculatePriceListVersionDetail(parseInt(id)))
 			.then((resp) => {
 				if(resp)this.env.showMessage('Calculation completed', 'success');
 				else this.env.showMessage('Calculation failed', 'danger');
@@ -239,15 +223,8 @@ export class PriceListDetailPage extends PageBase {
 		if (!this.itemsQuery.IsManual) {
 			this.itemsQuery.IsManual = '';
 		}
-		let apiPath = {
-			method: 'GET',
-			url: function () {
-				return ApiSetting.apiDomain('WMS/Item/ItemPrice');
-			},
-		};
-		this.pageProvider.commonService
-			.connect(apiPath.method, apiPath.url(), this.itemsQuery)
-			.toPromise()
+		
+		this.itemService.itemPrice(this.itemsQuery)
 			.then((data: any) => {
 				data.forEach((i) => {
 					i.UoMs.forEach((u) => {
@@ -293,15 +270,7 @@ export class PriceListDetailPage extends PageBase {
 	}
 
 	savePriceDetail(p) {
-		let apiPath = {
-			method: 'POST',
-			url: function (id) {
-				return ApiSetting.apiDomain('WMS/PriceListDetail/CalcPrice/' + id);
-			},
-		};
-		this.priceListDetailProvider.commonService
-			.connect(apiPath.method, apiPath.url(p.Id), p)
-			.toPromise()
+		this.priceListDetailProvider.calcPrice(p.Id, p)
 			.then((resp: any) => {
 				p.Id = resp['Id'];
 				p.Price = resp['Price'];
@@ -313,15 +282,8 @@ export class PriceListDetailPage extends PageBase {
 	}
 
 	reCalcPrice() {
-		let apiPath = {
-			method: 'POST',
-			url: function () {
-				return ApiSetting.apiDomain('WMS/PriceList/ReCalcPrice');
-			},
-		};
-		this.pageProvider.commonService
-			.connect(apiPath.method, apiPath.url(), this.item)
-			.toPromise()
+		
+		this.pageProvider.reCalcPrice(this.item)
 			.then((data: any) => {
 				this.env.showMessage('Changes saved', 'success');
 				this.loadItemsPrice();
@@ -358,7 +320,7 @@ export class PriceListDetailPage extends PageBase {
 			message: 'Please wait for a few moments',
 		});
 		await loading.present().then(() => {
-			this.pageProvider['importPriceList'](event.target.files[0], this.importId)
+			this.pageProvider.importPriceList(event.target.files[0], this.importId)
 				.then((resp: any) => {
 					this.refresh();
 					if (loading) loading.dismiss();
@@ -456,9 +418,8 @@ export class PriceListDetailPage extends PageBase {
 	}
 
 	async applyPriceListVersion(id) {
-		this.commonService
-			.connect('POST', ApiSetting.apiDomain('WMS/PriceList/ApplyPriceListVersion/' + id), null)
-			.toPromise()
+		this.pageProvider
+			.applyPriceListVersion(id)
 			.then((data) => {
 				this.savedChange(data);
 			})

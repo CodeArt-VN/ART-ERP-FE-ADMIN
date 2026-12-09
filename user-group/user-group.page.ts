@@ -4,7 +4,7 @@ import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, SYS_AccountGroupProvider } from 'src/app/services/static/services.service';
 import { Location } from '@angular/common';
-import { ACCOUNT_ApplicationUserProvider } from 'src/app/services/custom/custom.service';
+import { ApplicationUserService } from 'src/app/pages/ADMIN/.services/application-user.service';
 
 @Component({
 	selector: 'app-user-group',
@@ -16,7 +16,7 @@ export class UserGroupPage extends PageBase {
 	roleDataSource: any = [];
 	constructor(
 		public pageProvider: SYS_AccountGroupProvider,
-		public accountUserProvider: ACCOUNT_ApplicationUserProvider,
+		public applicationUserService: ApplicationUserService,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
@@ -32,7 +32,7 @@ export class UserGroupPage extends PageBase {
 	preLoadData(event) {
 		this.sort.Id = 'Id';
 		this.sortToggle('Id', true);
-		Promise.all([this.accountUserProvider.commonService.connect('GET', 'Account/GetRoles', null).toPromise()]).then((values) => {
+		Promise.all([this.applicationUserService.getRoles()]).then((values) => {
 			this.roleDataSource = values[0];
 		});
 		super.preLoadData(event);

@@ -7,6 +7,7 @@ import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
 import { ACCOUNT_ApplicationUserProvider } from 'src/app/services/custom/custom.service';
 import { CRM_ContactProvider, HRM_StaffProvider, SYS_AccountGroupProvider } from 'src/app/services/static/services.service';
+import { ApplicationUserService } from 'src/app/pages/ADMIN/.services/application-user.service';
 
 @Component({
 	selector: 'app-user-detail',
@@ -20,6 +21,7 @@ export class UserDetailPage extends PageBase {
 	groupList: any[] = [];
 	constructor(
 		public pageProvider: ACCOUNT_ApplicationUserProvider,
+		public applicationUserService: ApplicationUserService,
 
 		public contactProvider: CRM_ContactProvider,
 		public staffProvider: HRM_StaffProvider,
@@ -98,7 +100,7 @@ export class UserDetailPage extends PageBase {
 		});
 	});
 	preLoadData(event?: any): void {
-		Promise.all([this.pageProvider.commonService.connect('GET', 'Account/GetRoles', null).toPromise(), this.accountGroup.read()]).then((values: any) => {
+		Promise.all([this.applicationUserService.getRoles(), this.accountGroup.read()]).then((values: any) => {
 			if (values && values[0]) {
 				this.roleList = values[0];
 			}
@@ -347,7 +349,7 @@ export class UserDetailPage extends PageBase {
 	lockAccount() {
 		if (!this.item.LockoutEnabled) {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('PUT', 'Account/DisableAccount/' + this.item.Id, null).toPromise())
+				.showLoading('Please wait for a few moments', this.applicationUserService.disableAccount(this.item.Id))
 				.then((res) => {
 					this.env.showMessage('Locked', 'success');
 					this.refresh();
@@ -358,7 +360,7 @@ export class UserDetailPage extends PageBase {
 				});
 		} else {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('PUT', 'Account/EnableAccount/' + this.item.Id, null).toPromise())
+				.showLoading('Please wait for a few moments', this.applicationUserService.enableAccount(this.item.Id))
 				.then((res) => {
 					this.env.showMessage('Unlocked', 'success');
 					this.refresh();

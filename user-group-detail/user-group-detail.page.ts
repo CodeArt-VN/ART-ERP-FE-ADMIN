@@ -5,9 +5,11 @@ import { NavController, ModalController, LoadingController, AlertController } fr
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
-import { CRM_ContactProvider, SYS_AccountGroupProvider, SYS_BranchInGroupProvider, SYS_UserInGroupProvider } from 'src/app/services/static/services.service';
+import { CRM_ContactProvider, SYS_BranchInGroupProvider, SYS_UserInGroupProvider } from 'src/app/services/static/services.service';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { CommonService } from 'src/app/services/core/common.service';
+import { ApplicationUserService } from 'src/app/pages/ADMIN/.services/application-user.service';
+import { SYS_AccountGroupService } from 'src/app/pages/SYS/.services/sys-account-group.service';
 import { ACCOUNT_ApplicationUserProvider } from 'src/app/services/custom/custom.service';
 import { environment } from 'src/environments/environment';
 import { isUnsavedGroupRow, prepareTitlePositionOptions, prependGroupRow, resolveTitlePositionSelection, savedTitlePositionCount } from './user-group-detail.util';
@@ -26,8 +28,9 @@ export class UserGroupDetailPage extends PageBase {
 	isOpenTitlePosition = false;
 	roleSelected: string;
 	constructor(
-		public pageProvider: SYS_AccountGroupProvider,
+		public pageProvider: SYS_AccountGroupService,
 		public branchInGroupProvider: SYS_BranchInGroupProvider,
+		public applicationUserService: ApplicationUserService,
 		public accountUserProvider: ACCOUNT_ApplicationUserProvider,
 		public userInGroupProvider: SYS_UserInGroupProvider,
 		public env: EnvService,
@@ -61,7 +64,7 @@ export class UserGroupDetailPage extends PageBase {
 	}
 
 	preLoadData(event?: any): void {
-		Promise.all([this.accountUserProvider.commonService.connect('GET', 'Account/GetRoles', null).toPromise()]).then((values) => {
+		Promise.all([this.applicationUserService.getRoles()]).then((values) => {
 			this.roleDataSource = values[0];
 			const dataTitlePosition = prepareTitlePositionOptions(this.env.jobTitleList);
 			this.buildFlatTree(dataTitlePosition, [], false).then((resp: any) => {
@@ -75,9 +78,8 @@ export class UserGroupDetailPage extends PageBase {
 		this.id = typeof this.id == 'string' ? parseInt(this.id) : this.id;
 
 		if (this.id) {
-			this.pageProvider.commonService
-				.connect('GET', 'SYS/AccountGroup/GetAnItem', { Id: this.id })
-				.toPromise()
+			this.pageProvider
+				.getAnItemByQuery({ Id: this.id })
 				.then((ite: any) => {
 					this.item = ite;
 					this.loadedData(event);

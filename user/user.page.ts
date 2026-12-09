@@ -1,3 +1,4 @@
+import { ApplicationUserService } from 'src/app/pages/ADMIN/.services/application-user.service';
 import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -6,8 +7,6 @@ import { BRA_BranchProvider, SYS_AccountGroupProvider, SYS_TranslateProvider } f
 import { Location } from '@angular/common';
 import { environment } from 'src/environments/environment';
 import { ACCOUNT_ApplicationUserProvider } from 'src/app/services/custom/custom.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
-import { APIList } from 'src/app/services/static/global-variable';
 
 @Component({
 	selector: 'app-user',
@@ -19,6 +18,7 @@ export class UserPage extends PageBase {
 	roleList: any = [];
 	groupList: any = [];
 	constructor(
+		public applicationUserService: ApplicationUserService,
 		public pageProvider: ACCOUNT_ApplicationUserProvider,
 		public branchProvider: BRA_BranchProvider,
 		public accountGroup: SYS_AccountGroupProvider,
@@ -33,7 +33,7 @@ export class UserPage extends PageBase {
 		super();
 	}
 	preLoadData(event?: any): void {
-		Promise.all([this.pageProvider.commonService.connect('GET', 'Account/GetRoles', null).toPromise(), this.accountGroup.read()]).then((values: any) => {
+		Promise.all([this.applicationUserService.getRoles(), this.accountGroup.read()]).then((values: any) => {
 			if (values && values[0]) {
 				this.roleList = values[0];
 			}
@@ -53,19 +53,13 @@ export class UserPage extends PageBase {
 	archiveItems(publishEventCode = this.pageConfig.pageName) {
 		if (this.pageConfig.canArchive) {
 			if (this.query.IsDisabled) {
-				this.pageProvider.commonService
-					.connect('PUT', 'Account/EnableAccount/' + this.selectedItems.map((s) => s.Id).join(','), null)
-					.toPromise()
-					.then(() => {
-						this.env.showMessage('Reopened {value} lines!', 'success', this.selectedItems.length);
-					});
+				this.applicationUserService.enableAccount(this.selectedItems.map((s) => s.Id).join(',')).then(() => {
+					this.env.showMessage('Reopened {value} lines!', 'success', this.selectedItems.length);
+				});
 			} else {
-				this.pageProvider.commonService
-					.connect('PUT', 'Account/DisableAccount/' + this.selectedItems.map((s) => s.Id).join(','), null)
-					.toPromise()
-					.then(() => {
-						this.env.showMessage('Archived {value} lines!', 'success', this.selectedItems.length);
-					});
+				this.applicationUserService.disableAccount(this.selectedItems.map((s) => s.Id).join(',')).then(() => {
+					this.env.showMessage('Archived {value} lines!', 'success', this.selectedItems.length);
+				});
 			}
 			this.removeSelectedItems();
 		}
@@ -85,7 +79,7 @@ export class UserPage extends PageBase {
 					this.env
 						.showLoading(
 							'Please wait for a few moments',
-							this.pageProvider.commonService.connect('PUT', 'Account/DeleteAccount/' + this.selectedItems.map((s) => s.Id).join(','), null).toPromise()
+							this.applicationUserService.deleteAccount(this.selectedItems.map((s) => s.Id).join(','))
 						)
 						.then((_) => {
 							this.removeSelectedItems();
@@ -103,7 +97,7 @@ export class UserPage extends PageBase {
 		if (this.submitAttempt) return;
 		this.submitAttempt = true;
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('DOWNLOAD', 'ACCOUNT/ApplicationUsers/Export', this.query).toPromise())
+			.showLoading('Please wait for a few moments', this.applicationUserService.exportUsers(this.query))
 			.then((response: any) => {
 				this.downloadURLContent(response);
 				this.submitAttempt = false;
@@ -114,16 +108,7 @@ export class UserPage extends PageBase {
 	}
 	async import(event) {
 		if (event.target.files.length == 0) return;
-		let apiPath = {
-			postImport: {
-				method: 'UPLOAD',
-				url: function () {
-					return 'ACCOUNT/ApplicationUsers/Import';
-				},
-			},
-		};
-		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.import(apiPath, event.target.files[0]))
+		this.env.showLoading('Please wait for a few moments', this.applicationUserService.importUsers(event.target.files[0]))
 			.then((resp: any) => {
 				this.refresh();
 				if (resp.ErrorList && resp.ErrorList.length) {
@@ -162,7 +147,7 @@ export class UserPage extends PageBase {
 	lockAccount(i) {
 		if (!i.LockoutEnabled) {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('PUT', 'Account/DisableAccount/' + i.Id, null).toPromise())
+				.showLoading('Please wait for a few moments', this.applicationUserService.disableAccount(i.Id))
 				.then((res) => {
 					this.env.showMessage('Locked', 'success');
 					this.refresh();
@@ -173,7 +158,7 @@ export class UserPage extends PageBase {
 				});
 		} else {
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('PUT', 'Account/EnableAccount/' + i.Id, null).toPromise())
+				.showLoading('Please wait for a few moments', this.applicationUserService.enableAccount(i.Id))
 				.then((res) => {
 					this.env.showMessage('Unlocked', 'success');
 					this.refresh();

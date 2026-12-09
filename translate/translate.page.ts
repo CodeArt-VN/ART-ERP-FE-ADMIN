@@ -1,3 +1,4 @@
+import { SYS_TranslateService } from 'src/app/pages/SYS/.services/sys-translate.service';
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -17,7 +18,7 @@ import { lib } from 'src/app/services/static/global-functions';
 export class TranslatePage extends PageBase {
 	languageList: { Name?: string; Remark?: string; Code?: string }[] = [];
 	constructor(
-		public pageProvider: SYS_TranslateProvider,
+		public pageProvider: SYS_TranslateService,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
@@ -115,9 +116,7 @@ export class TranslatePage extends PageBase {
 			this.pageProvider
 				.export({ Id: this.id })
 				.then((response: any) => {
-					this.pageProvider.commonService
-						.connect('GET', 'SYS/Translate/i18n/', { code: code })
-						.toPromise()
+					this.pageProvider.getI18n(code)
 						.then((data: any) => {
 							let dataConvert = this.convertArrayToObject(
 								data.map((e) => {
@@ -163,7 +162,7 @@ export class TranslatePage extends PageBase {
 		if (this.submitAttempt) return;
 		this.submitAttempt = true;
 		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'SYS/Translate/GenerateTranslationFile', null).toPromise())
+			.showLoading('Please wait for a few moments', this.pageProvider.generateTranslationFile())
 			.then(() => this.env.showMessage('Generate translation completed', 'success'))
 			.finally(() => this.submitAttempt = false);
 	}

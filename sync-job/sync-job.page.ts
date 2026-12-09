@@ -1,3 +1,4 @@
+import { SYS_SyncJobService } from 'src/app/pages/SYS/.services/sys-sync-job.service';
 import { Component } from '@angular/core';
 import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -14,7 +15,7 @@ import { SortConfig } from 'src/app/interfaces/options-interface';
 })
 export class SyncJobPage extends PageBase {
 	constructor(
-		public pageProvider: SYS_SyncJobProvider,
+		public pageProvider: SYS_SyncJobService,
 		public branchProvider: BRA_BranchProvider,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
@@ -43,7 +44,7 @@ export class SyncJobPage extends PageBase {
 		if (this.submitAttempt == false) {
 			this.submitAttempt = true;
 			this.env
-				.showLoading('Please wait for a few moments', this.pageProvider.commonService.connect('POST', 'SYS/SyncJob/Exec/', obj).toPromise())
+				.showLoading('Please wait for a few moments', this.pageProvider.exec(obj))
 				.then(() => {
 					this.env.showMessage('Sync completed', 'success');
 					this.refresh();
