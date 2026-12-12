@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import {
@@ -28,6 +28,7 @@ import { FormBuilder, FormControl } from '@angular/forms';
 	selector: 'app-config-grid',
 	templateUrl: 'config-grid.page.html',
 	styleUrls: ['config-grid.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ConfigGridPage extends PageBase {
@@ -92,14 +93,16 @@ export class ConfigGridPage extends PageBase {
 			let it = this.env.branchList.find((d) => d.Id == this.env.selectedBranch);
 			const parentIds: any[] = [];
 			lib.findParent(this.env.branchList, it.Id, parentIds);
-			const parentNodes = parentIds.reduce((acc, pid) => {
-				const node = this.env.branchList.find((x) => x.Id === pid);
-				if (node && !acc.some(n => n.Id === node.Id)) {
-					node.show = true;
-					acc.push(node);
-				}
-				return acc;
-			}, []).reverse();
+			const parentNodes = parentIds
+				.reduce((acc, pid) => {
+					const node = this.env.branchList.find((x) => x.Id === pid);
+					if (node && !acc.some((n) => n.Id === node.Id)) {
+						node.show = true;
+						acc.push(node);
+					}
+					return acc;
+				}, [])
+				.reverse();
 
 			it.show = true;
 			ls.unshift(...parentNodes, it);
@@ -122,7 +125,10 @@ export class ConfigGridPage extends PageBase {
 			});
 			const optionList = result?.data || [];
 			const targetNode = optionList.find((d) => d.Code == routeCode);
-			const childCodes = optionList.filter((d) => d.IDParent == targetNode?.Id).map((d) => d.Code).filter((d) => !!d);
+			const childCodes = optionList
+				.filter((d) => d.IDParent == targetNode?.Id)
+				.map((d) => d.Code)
+				.filter((d) => !!d);
 
 			if (childCodes.length) {
 				this.query.Code_in = childCodes;
@@ -409,7 +415,7 @@ export class ConfigGridPage extends PageBase {
 								});
 
 								!this.pageConfig.canEdit ? field.form.disable() : field.form.enable();
-								if (!config || config?.Value == "null" || config?.Value == "\"\"") field.showEdit = true;
+								if (!config || config?.Value == 'null' || config?.Value == '""') field.showEdit = true;
 								else field.showed = true;
 								//  b._data = config;
 								// b._field = field;
@@ -443,7 +449,7 @@ export class ConfigGridPage extends PageBase {
 		}
 	}
 	saveChangeDetail(field, event) {
-		if(this.submitAttempt) return;
+		if (this.submitAttempt) return;
 		let saveValue = '';
 		let formGroup = field.form;
 		if (event.type === 'ionChange' && event.detail && event.detail.hasOwnProperty('checked')) {
@@ -456,14 +462,17 @@ export class ConfigGridPage extends PageBase {
 		formGroup.get('Value').setValue(saveValue);
 		this.submitAttempt = true;
 		return new Promise((resolve, reject) => {
-			this.pageProvider.save(formGroup.getRawValue()).then((resp) => {
-				this.submitAttempt = false;
-				formGroup.get('Id').setValue(resp['Id']);
-				this.env.showMessage('Saving completed!', 'success');
-			}).catch((err) => {
-				this.submitAttempt = false;
-				this.env.showMessage('Cannot save, please try again', 'danger');
-			});
+			this.pageProvider
+				.save(formGroup.getRawValue())
+				.then((resp) => {
+					this.submitAttempt = false;
+					formGroup.get('Id').setValue(resp['Id']);
+					this.env.showMessage('Saving completed!', 'success');
+				})
+				.catch((err) => {
+					this.submitAttempt = false;
+					this.env.showMessage('Cannot save, please try again', 'danger');
+				});
 		});
 	}
 

@@ -1,13 +1,16 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button *ngIf="!pageConfig.showSpinner" title="{{'Lock/Unlock' | translate}}" (click)="lockAccount()">
+		@if (!pageConfig.showSpinner) {
+		<ion-button title="{{'Lock/Unlock' | translate}}" (click)="lockAccount()">
 			<ion-icon slot="icon-only" [color]="item.LockoutEnabled?'danger':'success'" size="medium" [name]="item.LockoutEnabled?'lock-closed':'lock-open'"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<ion-grid fixed>
 			<form [formGroup]="formGroup">
 				<ion-row>
@@ -17,10 +20,8 @@
 				</ion-row>
 			</form>
 		</ion-grid>
-
 		<div class="row-full shadow full-screen">
 			<div id="ng-select-header" style="position: absolute; z-index: 30005"></div>
-
 			<ion-toolbar color="primary">
 				<ion-segment scrollable="true" (ionChange)="segmentChanged($event)" [value]="segmentView">
 					<ion-segment-button value="s1">
@@ -28,7 +29,8 @@
 					</ion-segment-button>
 				</ion-segment>
 			</ion-toolbar>
-			<div class="ion-padding" *ngIf="segmentView == 's1'">
+			@if (segmentView == 's1') {
+			<div class="ion-padding">
 				<ion-grid fixed>
 					<form [formGroup]="formGroup">
 						<!-- Header information -->
@@ -41,45 +43,40 @@
 							<ion-col size="12" size-sm="12" size-md="4">
 								<app-form-control [field]="{id:'Email', label:'Email', type : 'email', form : formGroup }" (change)="changeEmail()"> </app-form-control>
 								<app-form-control [field]="{id:'UserName',label:'Username', type : 'text', form : formGroup }"> </app-form-control>
-
 								<app-form-control [field]="{id:'PhoneNumber',label:'Phone', type : 'text', form : formGroup }"> </app-form-control>
-								<ng-container *ngIf="pageConfig.canChangePassword || item.Id == 0">
-									<app-form-control [field]="{id:'Password',label:'Password', type : passwordViewType, form : formGroup }"> </app-form-control>
-									<app-form-control [field]="{id:'ConfirmPassword',label:'Confirm password', type : passwordViewType, form : formGroup }"> </app-form-control>
-								</ng-container>
+								@if (pageConfig.canChangePassword || item.Id == 0) {
+								<app-form-control [field]="{id:'Password',label:'Password', type : passwordViewType, form : formGroup }"> </app-form-control>
+								<app-form-control [field]="{id:'ConfirmPassword',label:'Confirm password', type : passwordViewType, form : formGroup }"> </app-form-control>
+								}
 								<div class="c-control">
 									<ion-button size="small" (click)="saveChange()">
-										<ng-container *ngIf="!formGroup.get('Id').value"> {{'Create account' | translate}} </ng-container>
-										<ng-container *ngIf="formGroup.get('Id').value"> {{'Update account' | translate}} </ng-container>
+										@if (!formGroup.get('Id').value) { {{'Create account' | translate}} } @if (formGroup.get('Id').value) { {{'Update account' | translate}} }
 									</ion-button>
-									<ion-button
-										*ngIf="pageConfig.canChangePassword || item.Id == 0"
-										size="small"
-										(click)="passwordViewType = passwordViewType=='password'?'text':'password'"
-										color="warning"
-									>
+									@if (pageConfig.canChangePassword || item.Id == 0) {
+									<ion-button size="small" (click)="passwordViewType = passwordViewType=='password'?'text':'password'" color="warning">
 										<ion-icon slot="icon-only" [name]="passwordViewType=='password'?'eye':'eye-off'"></ion-icon>
 									</ion-button>
+									}
 								</div>
 							</ion-col>
-
 							<ion-col size="12" size-sm="12" size-md="4">
-								<app-form-control (change)="changeRole()"
+								<app-form-control
+									(change)="changeRole()"
 									[field]="{id:'SysRoles',label:'System role', type : 'ng-select',dataSource:roleList,bindLabel:'Name',bindValue:'Id',multiple:true,clearable:true, form : formGroup,appendTo:'#ng-select-header' }"
 								>
 								</app-form-control>
+								@if (displayMappingSelectBox('STAFF')) {
 								<app-form-control
-									*ngIf="displayMappingSelectBox('STAFF')"
 									[field]="{id:'StaffID',label:'Staff', type : 'ng-select-staff',dataSource:_staffDataSource,bindLabel:'Name',bindValue:'Id',clearable:true, form : formGroup,appendTo:'#ng-select-header' }"
 								>
 								</app-form-control>
-
+								} @if (displayMappingSelectBox('BUSINESSPARTNER')) {
 								<app-form-control
-									*ngIf="displayMappingSelectBox('BUSINESSPARTNER')" (change)="changeBusinessPartner($event)"
+									(change)="changeBusinessPartner($event)"
 									[field]="{id:'IDBusinessPartner',label:'Business partner', type : 'ng-select-bp',dataSource:_businessPartnerDataSource,bindLabel:'Name',bindValue:'Id',clearable:true, form : formGroup,appendTo:'#ng-select-header' }"
 								>
 								</app-form-control>
-
+								}
 								<app-form-control
 									[field]="{id:'GroupIds',label:'User groups', type : 'ng-select',dataSource:groupList,bindLabel:'Name',bindValue:'Id',clearable:true,multiple:true, form : formGroup,appendTo:'#ng-select-header' }"
 								>
@@ -89,8 +86,10 @@
 					</form>
 				</ion-grid>
 			</div>
+			}
 		</div>
 	</div>
+	}
 
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

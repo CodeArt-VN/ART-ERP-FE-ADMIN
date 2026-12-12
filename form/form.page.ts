@@ -1,5 +1,5 @@
-import { Component, ViewChild } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { SYS_FormProvider } from 'src/app/services/static/services.service';
@@ -9,6 +9,7 @@ import { FormDetailPage } from '../form-detail/form-detail.page';
 	selector: 'app-form',
 	templateUrl: 'form.page.html',
 	styleUrls: ['form.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class FormPage extends PageBase {

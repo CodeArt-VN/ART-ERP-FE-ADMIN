@@ -4,10 +4,10 @@
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<app-page-title class="ion-padding safe-max-width" [pageConfig]="pageConfig"></app-page-title>
-	<div class="main-view" *ngIf="pageConfig.showSpinner == false">
+	@if (pageConfig.showSpinner == false) {
+	<div class="main-view">
 		<div class="row-full shadow full-screen ion-padding">
 			<div id="ng-select" style="position: absolute; z-index: 30005"></div>
-
 			<ion-grid fixed>
 				<form [formGroup]="formGroup">
 					<ion-row class="hr-group">
@@ -22,7 +22,9 @@
 								[field]="{id: 'Code', label: 'Code', type: 'ng-select',bindLabel:'Name',bindValue:'Code',dataSource:printerList, form: formGroup,appendTo : '#ng-select' }"
 								(change)="saveChange()"
 							>
-								<small label *ngIf="item.Id">{{item.Id}}</small>
+								@if (item.Id) {
+								<small label>{{item.Id}}</small>
+								}
 							</app-form-control>
 							<app-form-control [field]="{id: 'Name', label: 'Name', type: 'text', form: formGroup }" (change)="saveChange()"> </app-form-control>
 							<app-form-control [field]="{id: 'PageSize', label: 'Page size', type: 'number', form: formGroup }" (change)="saveChange()"> </app-form-control>
@@ -51,7 +53,8 @@
 							</ion-button>
 						</ion-col>
 					</ion-row>
-					<ion-row class="hr-group" *ngIf="item.Id">
+					@if (item.Id) {
+					<ion-row class="hr-group">
 						<ion-col size="12" size-sm="12" size-md="12" size-xl="3">
 							<ion-list-header class="ion-no-padding">
 								<ion-label color="primary">{{'Other information' | translate}}</ion-label>
@@ -70,9 +73,11 @@
 							<app-form-control [field]="{id: 'Remark', type: 'textarea', form: formGroup }" (change)="saveChange()"></app-form-control>
 						</ion-col>
 					</ion-row>
+					}
 				</form>
 			</ion-grid>
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

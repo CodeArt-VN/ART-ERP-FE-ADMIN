@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -13,6 +13,7 @@ import { ApplicationUserService } from 'src/app/pages/ADMIN/.services/applicatio
 	selector: 'app-user-detail',
 	templateUrl: './user-detail.page.html',
 	styleUrls: ['./user-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class UserDetailPage extends PageBase {
@@ -53,7 +54,7 @@ export class UserDetailPage extends PageBase {
 			StaffID: [''],
 			GroupIds: [[]],
 			TrackingRoles: [[]],
-			TrackingBusinessPartner: []
+			TrackingBusinessPartner: [],
 		});
 		this.subscriptions.push(
 			this.formGroup.valueChanges.subscribe((change) => {
@@ -66,7 +67,7 @@ export class UserDetailPage extends PageBase {
 		);
 	}
 	passwordMatchValidator(): ValidatorFn {
-		return (formGroup: FormControl): { [key: string]: any } | null => {
+		return (formGroup: any): { [key: string]: any } | null => {
 			const password = formGroup.get('Password')?.value;
 			const confirmPassword = formGroup.get('ConfirmPassword')?.value;
 
@@ -81,7 +82,7 @@ export class UserDetailPage extends PageBase {
 			SortBy: ['Id_desc'],
 			Take: 20,
 			Skip: 0,
-			Keyword: term
+			Keyword: term,
 		});
 	});
 	_businessPartnerDataSource = this.buildSelectDataSource((term) => {
@@ -142,14 +143,14 @@ export class UserDetailPage extends PageBase {
 		super.loadedData();
 		if (this.item.Roles) {
 			this.formGroup.get('SysRoles').setValue(this.item.Roles.map((r) => r.RoleId));
-			this.formGroup.get('TrackingRoles').setValue(this.item.Roles.map((r) => r.RoleId))
+			this.formGroup.get('TrackingRoles').setValue(this.item.Roles.map((r) => r.RoleId));
 		}
 		if (this.item._Staff?.Id) {
 			this._staffDataSource.selected.push(this.item._Staff);
 		}
 		if (this.item._BusinessPartner?.Id) {
 			this._businessPartnerDataSource.selected.push(this.item._BusinessPartner);
-			this.formGroup.get('TrackingBusinessPartner').setValue(this.item._BusinessPartner)
+			this.formGroup.get('TrackingBusinessPartner').setValue(this.item._BusinessPartner);
 		}
 		Promise.all([
 			this.contactProvider.read({
@@ -184,17 +185,17 @@ export class UserDetailPage extends PageBase {
 		if (this.item.LockoutEnabled) this.formGroup.disable();
 		else this.formGroup.enable();
 	}
-	changeBusinessPartner(e){
+	changeBusinessPartner(e) {
 		this.formGroup.get('TrackingBusinessPartner').setValue(e);
 	}
 
-	changeRole(){
+	changeRole() {
 		let oldValue = this.formGroup.get('TrackingRoles').value;
 		let currentValue = this.formGroup.get('SysRoles').value;
 		const detachCheckRoles = ['CUSTOMER', 'VENDOR', 'STORER'];
 		const rolesRemoved = oldValue?.filter((role) => detachCheckRoles.includes(role) && !currentValue?.includes(role));
 		const rolesAdded = currentValue?.filter((role) => detachCheckRoles.includes(role) && !oldValue?.includes(role));
-		
+
 		if (rolesRemoved?.length || rolesAdded?.length) {
 			if (!currentValue?.some((role) => detachCheckRoles.includes(role))) {
 				this.formGroup.get('IDBusinessPartner')?.setValue(null);
@@ -202,7 +203,7 @@ export class UserDetailPage extends PageBase {
 			} else {
 				let currentBusinessPartner = this.formGroup.get('TrackingBusinessPartner').value;
 				let checked = true;
-				if(currentBusinessPartner == null) {
+				if (currentBusinessPartner == null) {
 					checked = false;
 				} else {
 					for (let role of currentValue) {
@@ -214,13 +215,13 @@ export class UserDetailPage extends PageBase {
 							checked = false;
 							break;
 						}
-						if (role === 'STORER' &&!currentBusinessPartner?.IsStorer) {
+						if (role === 'STORER' && !currentBusinessPartner?.IsStorer) {
 							checked = false;
 							break;
 						}
 					}
 				}
-				
+
 				if (!checked) {
 					this.formGroup.get('IDBusinessPartner')?.setValue(null);
 					this.contactProvider

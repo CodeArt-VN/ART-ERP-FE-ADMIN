@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, SYS_AccountGroupProvider } from 'src/app/services/static/services.service';
@@ -10,6 +10,7 @@ import { ApplicationUserService } from 'src/app/pages/ADMIN/.services/applicatio
 	selector: 'app-user-group',
 	templateUrl: 'user-group.page.html',
 	styleUrls: ['user-group.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class UserGroupPage extends PageBase {

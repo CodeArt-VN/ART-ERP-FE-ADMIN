@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import { BRA_BranchProvider, SYS_AccountGroupProvider, SYS_FormProvider, SYS_PermissionListProvider } from 'src/app/services/static/services.service';
@@ -13,6 +13,7 @@ import { resolveAccountGroupList, resolvePermissionFormSource } from './permissi
 	selector: 'app-permission',
 	templateUrl: 'permission.page.html',
 	styleUrls: ['permission.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PermissionPage extends PageBase {
