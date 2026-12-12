@@ -1,6 +1,6 @@
 import { SYS_TranslateService } from 'src/app/pages/SYS/.services/sys-translate.service';
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, SYS_TranslateProvider } from 'src/app/services/static/services.service';
@@ -13,6 +13,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-translate',
 	templateUrl: 'translate.page.html',
 	styleUrls: ['translate.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class TranslatePage extends PageBase {
@@ -116,7 +117,8 @@ export class TranslatePage extends PageBase {
 			this.pageProvider
 				.export({ Id: this.id })
 				.then((response: any) => {
-					this.pageProvider.getI18n(code)
+					this.pageProvider
+						.getI18n(code)
 						.then((data: any) => {
 							let dataConvert = this.convertArrayToObject(
 								data.map((e) => {
@@ -164,6 +166,6 @@ export class TranslatePage extends PageBase {
 		this.env
 			.showLoading('Please wait for a few moments', this.pageProvider.generateTranslationFile())
 			.then(() => this.env.showMessage('Generate translation completed', 'success'))
-			.finally(() => this.submitAttempt = false);
+			.finally(() => (this.submitAttempt = false));
 	}
 }

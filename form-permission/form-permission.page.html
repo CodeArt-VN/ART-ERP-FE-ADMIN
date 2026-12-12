@@ -10,29 +10,39 @@
 			<div class="col-checkbox cell"></div>
 			<div class="col-name cell" (click)="toggleRowAll()">
 				<ion-icon class="min-btn" [name]="!isAllRowOpened? 'add-circle-outline':'remove-circle-outline'"></ion-icon>
-				{{'Name' | translate}}
-				<ion-icon *ngIf="sort.Name" [name]="sort.Name == 'Name'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Keyword" name="search" color="primary"></ion-icon>
+				{{'Name' | translate}} @if (sort.Name) {
+				<ion-icon [name]="sort.Name == 'Name'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Keyword) {
+				<ion-icon (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 			<div class="col-code cell">
-				{{'Code' | translate}}
-				<ion-icon *ngIf="sort.Code" [name]="sort.Code == 'Code'?'arrow-down': 'arrow-up'"></ion-icon>
-				<ion-icon (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="query.Code" name="search" color="primary"></ion-icon>
+				{{'Code' | translate}} @if (sort.Code) {
+				<ion-icon [name]="sort.Code == 'Code'?'arrow-down': 'arrow-up'"></ion-icon>
+				} @if (query.Code) {
+				<ion-icon (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+				}
 			</div>
 		</header>
 		<form (submit)="refresh()" action="#">
-			<header class="filter" *ngIf="pageConfig.isShowSearch">
+			@if (pageConfig.isShowSearch) {
+			<header class="filter">
 				<div class="col-checkbox cell"></div>
 				<div class="col-name cell">
 					<input [ngModelOptions]="{standalone: true}" [(ngModel)]="query.Keyword" class="c-input" [ngClass]="{active: query.Keyword}" type="text" />
-					<ion-icon (click)="query.Keyword=''; refresh()" *ngIf="query.Keyword" name="close"></ion-icon>
+					@if (query.Keyword) {
+					<ion-icon (click)="query.Keyword=''; refresh()" name="close"></ion-icon>
+					}
 				</div>
 				<div class="col-code cell">
 					<input [ngModelOptions]="{standalone: true}" [(ngModel)]="query.Code" class="c-input" [ngClass]="{active: query.Code}" type="text" />
-					<ion-icon (click)="query.Code=''; refresh()" *ngIf="query.Code" name="close"></ion-icon>
+					@if (query.Code) {
+					<ion-icon (click)="query.Code=''; refresh()" name="close"></ion-icon>
+					}
 				</div>
 				<button mat-raised-button type="submit" style="display: none">Search</button>
 			</header>
+			}
 		</form>
 	</section>
 </ion-header>
@@ -40,9 +50,11 @@
 <ion-content [fullscreen]="true" appScrollbarTheme>
 	<app-page-message [itemsLength]="1" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 
-	<section class="table" *ngIf="pageConfig.showSpinner==false">
+	@if (pageConfig.showSpinner==false) {
+	<section class="table">
 		<div class="table">
-			<div *ngFor="let i of itemsView; let j = index;" class="row">
+			@for (i of itemsView; track i; let j = $index) {
+			<div class="row">
 				<div class="col-checkbox cell">
 					<input
 						(click)="changeSelection(i, $event)"
@@ -53,30 +65,34 @@
 					/>
 				</div>
 				<div [ngClass]="i.HasChild? ('bold ') : ('')" class="col-name cell">
-					<ng-container *ngFor="let w of i.levels; let k = index;"><span class="spacing" *ngIf="k>0"></span></ng-container>
+					@for (w of i.levels; track w; let k = $index) { @if (k>0) {
+					<span class="spacing"></span>
+					} } @if (i.HasChild) {
 					<ion-icon
 						(click)="toggleRow(itemsState, i, true);"
 						class="min-btn clickable"
 						[name]="!i.showdetail? 'chevron-forward-outline':'chevron-down-outline'"
-						*ngIf="i.HasChild"
 					></ion-icon>
-					<ion-icon class="min-btn clickable" [name]="''" *ngIf="!i.HasChild"></ion-icon>
+					} @if (!i.HasChild) {
+					<ion-icon class="min-btn clickable" [name]="''"></ion-icon>
+					}
 					<ion-icon class="min-btn" [name]="i.Icon"></ion-icon>
 					<ion-text class="clickable" [color]="i.Color">{{i.Name}}</ion-text>
 				</div>
-
 				<div class="col-name cell">
 					<div>
-						<div *ngFor="let j of i._groups;" class="row">
-							<app-branch-breadcrumbs
-								[Id]="j.IDBranch"
-								[Items]="env.jobTitleList"
-								*ngIf="j.IDBranch"
-							></app-branch-breadcrumbs>
+						@for (j of i._groups; track j) {
+						<div class="row">
+							@if (j.IDBranch) {
+							<app-branch-breadcrumbs [Id]="j.IDBranch" [Items]="env.jobTitleList"></app-branch-breadcrumbs>
+							}
 						</div>
+						}
 					</div>
 				</div>
 			</div>
+			}
 		</div>
 	</section>
+	}
 </ion-content>

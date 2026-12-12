@@ -1,7 +1,7 @@
 import { catchError, distinctUntilChanged, map, merge, switchMap, tap } from 'rxjs/operators';
 import { from, of, Subject } from 'rxjs';
-import { Component, ChangeDetectorRef } from '@angular/core';
-import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, LoadingController, AlertController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -18,6 +18,7 @@ import { isUnsavedGroupRow, prepareTitlePositionOptions, prependGroupRow, resolv
 	selector: 'app-user-group-detail',
 	templateUrl: './user-group-detail.page.html',
 	styleUrls: ['./user-group-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class UserGroupDetailPage extends PageBase {

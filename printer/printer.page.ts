@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, SYS_ActionProvider, SYS_IntegrationProviderProvider, SYS_PrinterProvider } from 'src/app/services/static/services.service';
@@ -11,6 +11,7 @@ import { SYS_Printer } from 'src/app/models/model-list-interface';
 	selector: 'app-printer',
 	templateUrl: 'printer.page.html',
 	styleUrls: ['printer.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PrinterPage extends PageBase {
@@ -36,8 +37,6 @@ export class PrinterPage extends PageBase {
 		super.preLoadData(event);
 	}
 	loadedData(event) {
-		
 		super.loadedData(event);
 	}
-
 }

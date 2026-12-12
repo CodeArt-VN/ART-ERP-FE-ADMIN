@@ -1,8 +1,8 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { WMS_PriceListService } from 'src/app/pages/WMS/.services/wms-price-list.service';
 import { WMS_ItemService } from 'src/app/pages/WMS/.services/wms-item.service';
 import { WMS_PriceListDetailService } from 'src/app/pages/WMS/.services/wms-price-list-detail.service';
-import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular';
+import { NavController, LoadingController, AlertController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { ActivatedRoute } from '@angular/router';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -10,7 +10,7 @@ import {
 	CRM_BusinessPartnerGroupProvider,
 	CRM_ContactProvider,
 	SYS_CurrencyProvider,
-		WMS_PriceListVersionProvider,
+	WMS_PriceListVersionProvider,
 	WMS_PriceListVersionDetailProvider,
 } from 'src/app/services/static/services.service';
 import { FormBuilder, Validators, FormControl, FormArray } from '@angular/forms';
@@ -22,6 +22,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	selector: 'app-price-list-detail',
 	templateUrl: './price-list-detail.page.html',
 	styleUrls: ['./price-list-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PriceListDetailPage extends PageBase {
@@ -83,7 +84,6 @@ export class PriceListDetailPage extends PageBase {
 			ModifiedDate: new FormControl({ value: '', disabled: true }),
 			Versions: this.formBuilder.array([]),
 		});
-
 	}
 
 	basePriceList = [];
@@ -117,12 +117,10 @@ export class PriceListDetailPage extends PageBase {
 	}
 
 	calcPriceListVersion(id) {
-		this.env
-			.showLoading('Please wait for a few moments', this.pageProvider.calculatePriceListVersionDetail(parseInt(id)))
-			.then((resp) => {
-				if(resp)this.env.showMessage('Calculation completed', 'success');
-				else this.env.showMessage('Calculation failed', 'danger');
-			});
+		this.env.showLoading('Please wait for a few moments', this.pageProvider.calculatePriceListVersionDetail(parseInt(id))).then((resp) => {
+			if (resp) this.env.showMessage('Calculation completed', 'success');
+			else this.env.showMessage('Calculation failed', 'danger');
+		});
 	}
 
 	setVersions() {
@@ -223,28 +221,27 @@ export class PriceListDetailPage extends PageBase {
 		if (!this.itemsQuery.IsManual) {
 			this.itemsQuery.IsManual = '';
 		}
-		
-		this.itemService.itemPrice(this.itemsQuery)
-			.then((data: any) => {
-				data.forEach((i) => {
-					i.UoMs.forEach((u) => {
-						if (!u.Price) {
-							u.Price = {
-								Id: 0,
-								IsManual: false,
-								Price: 0,
-								Price1: 0,
-								Price2: 0,
-							};
-						}
-						u.Price.IDPriceList = this.item.Id;
-						u.Price.IDItem = i.Id;
-						u.Price.IDItemUoM = u.Id;
-					});
+
+		this.itemService.itemPrice(this.itemsQuery).then((data: any) => {
+			data.forEach((i) => {
+				i.UoMs.forEach((u) => {
+					if (!u.Price) {
+						u.Price = {
+							Id: 0,
+							IsManual: false,
+							Price: 0,
+							Price1: 0,
+							Price2: 0,
+						};
+					}
+					u.Price.IDPriceList = this.item.Id;
+					u.Price.IDItem = i.Id;
+					u.Price.IDItemUoM = u.Id;
 				});
-				this.itemList = data;
-				this.segmentView.ShowSpinner = false;
 			});
+			this.itemList = data;
+			this.segmentView.ShowSpinner = false;
+		});
 	}
 
 	businessPartnerGroupList = [];
@@ -270,24 +267,21 @@ export class PriceListDetailPage extends PageBase {
 	}
 
 	savePriceDetail(p) {
-		this.priceListDetailProvider.calcPrice(p.Id, p)
-			.then((resp: any) => {
-				p.Id = resp['Id'];
-				p.Price = resp['Price'];
-				p.Price1 = resp['Price1'];
-				p.Price2 = resp['Price2'];
+		this.priceListDetailProvider.calcPrice(p.Id, p).then((resp: any) => {
+			p.Id = resp['Id'];
+			p.Price = resp['Price'];
+			p.Price1 = resp['Price1'];
+			p.Price2 = resp['Price2'];
 
-				this.env.showMessage('Changes saved', 'success');
-			});
+			this.env.showMessage('Changes saved', 'success');
+		});
 	}
 
 	reCalcPrice() {
-		
-		this.pageProvider.reCalcPrice(this.item)
-			.then((data: any) => {
-				this.env.showMessage('Changes saved', 'success');
-				this.loadItemsPrice();
-			});
+		this.pageProvider.reCalcPrice(this.item).then((data: any) => {
+			this.env.showMessage('Changes saved', 'success');
+			this.loadItemsPrice();
+		});
 	}
 
 	segmentChanged(ev: any) {
@@ -320,7 +314,8 @@ export class PriceListDetailPage extends PageBase {
 			message: 'Please wait for a few moments',
 		});
 		await loading.present().then(() => {
-			this.pageProvider.importPriceList(event.target.files[0], this.importId)
+			this.pageProvider
+				.importPriceList(event.target.files[0], this.importId)
 				.then((resp: any) => {
 					this.refresh();
 					if (loading) loading.dismiss();

@@ -1,12 +1,14 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this"></app-toolbar>
-	<div class="withFeature left" [ngClass]="{withFeature: pageConfig.isShowFeature}" *ngIf="pageConfig.isShowSearch">
+	@if (pageConfig.isShowSearch) {
+	<div class="withFeature left" [ngClass]="{withFeature: pageConfig.isShowFeature}">
 		<section class="table">
 			<header class="bold">
 				<div class="col-checkbox cell"></div>
 				<div class="col-name cell">
-					{{'Search confirguration' | translate}}
-					<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" *ngIf="optionQuery.Keyword" name="search" color="primary"></ion-icon>
+					{{'Search confirguration' | translate}} @if (optionQuery.Keyword) {
+					<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+					}
 				</div>
 			</header>
 			<form (submit)="preLoadData(null)" action="#">
@@ -14,18 +16,21 @@
 					<div class="col-checkbox cell"></div>
 					<div class="cell">
 						<input [ngModelOptions]="{standalone: true}" [(ngModel)]="optionQuery.Keyword" class="c-input" [ngClass]="{active: optionQuery.Keyword}" type="text" />
-						<ion-icon class="min-btn" (click)="optionQuery.Keyword=''; preLoadData(null)" *ngIf="optionQuery.Keyword" name="close-circle-outline"></ion-icon>
+						@if (optionQuery.Keyword) {
+						<ion-icon class="min-btn" (click)="optionQuery.Keyword=''; preLoadData(null)" name="close-circle-outline"></ion-icon>
+						}
 					</div>
 					<button mat-raised-button type="submit" style="display: none">Search</button>
 				</header>
 			</form>
 		</section>
 	</div>
+	}
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="left" [ngClass]="{withFeature: pageConfig.isShowFeature}" forceOverscroll="false">
+	@if (pageConfig.isShowFeature) {
 	<ion-fab
-		*ngIf="pageConfig.isShowFeature"
 		[ngClass]="{withSearch: pageConfig.isShowSearch,'ion-hide-md-down': pageConfig.isSubActive}"
 		class="feature no-print"
 		vertical="bottom"
@@ -33,7 +38,8 @@
 		slot="fixed"
 	>
 		<app-page-message [itemsLength]="1" [showSpinner]="pageConfig.showSpinner"></app-page-message>
-		<div *ngIf="pageConfig.showSpinner==false">
+		@if (pageConfig.showSpinner==false) {
+		<div>
 			<div class="ion-padding" style="padding-bottom: 0">
 				<div id="config-page" style="position: absolute; z-index: 30005"></div>
 				<app-form-control
@@ -55,51 +61,49 @@
 					(change)="selectBranch()"
 				></app-form-control>
 			</div>
-			<div *ngIf="selectedBranch">
+			@if (selectedBranch) {
+			<div>
 				<ion-list-header lines="full">
 					<ion-label color="dark">{{'Settings' | translate}}</ion-label>
 				</ion-list-header>
 				<ion-list>
-					<ion-item
-						*ngFor="let i of optionGroup"
-						[color]="segmentView == i.Code? 'primary': '' "
-						button
-						detail="true"
-						lines="full"
-						class="clickable"
-						(click)="loadNode(i)"
-					>
+					@for (i of optionGroup; track i) {
+					<ion-item [color]="segmentView == i.Code? 'primary': '' " button detail="true" lines="full" class="clickable" (click)="loadNode(i)">
 						<ion-label class="ion-text-wrap">
 							<h3>{{i.Name}}</h3>
-							<p *ngIf="i.Remark">{{i.Remark}}</p>
+							@if (i.Remark) {
+							<p>{{i.Remark}}</p>
+							}
 						</ion-label>
 					</ion-item>
+					}
 				</ion-list>
 			</div>
+			}
 			<div class="ion-padding" style="padding-bottom: 0"></div>
 		</div>
+		}
 	</ion-fab>
+	}
 	<ion-grid fixed>
 		<ion-row>
 			<ion-col size="12">
-				<div class="ion-padding" *ngIf="selectedBranch" style="min-width: 300px">
+				@if (selectedBranch) {
+				<div class="ion-padding" style="min-width: 300px">
+					@if (selectedOption) {
 					<app-page-title
 						class="ion-margin-bottom"
-						*ngIf="selectedOption"
 						icon="cog-outline"
 						color="primary"
 						[title]="selectedOption.Name"
 						[remark]="selectedOption.Remark"
 						[pageName]="selectedOption.Code"
 					></app-page-title>
-					<app-dynamic-config
-						*ngIf="loadedConfig"
-						[configItem]="configList"
-						[branch]="selectedBranch"
-						[options]="subOptions"
-						(savedConfig)="savedConfig($event)"
-					></app-dynamic-config>
+					} @if (loadedConfig) {
+					<app-dynamic-config [configItem]="configList" [branch]="selectedBranch" [options]="subOptions" (savedConfig)="savedConfig($event)"></app-dynamic-config>
+					}
 				</div>
+				}
 			</ion-col>
 		</ion-row>
 	</ion-grid>

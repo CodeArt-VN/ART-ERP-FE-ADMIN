@@ -1,6 +1,6 @@
 import { ApplicationUserService } from 'src/app/pages/ADMIN/.services/application-user.service';
-import { Component } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController, PopoverController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { BRA_BranchProvider, SYS_AccountGroupProvider, SYS_TranslateProvider } from 'src/app/services/static/services.service';
@@ -12,6 +12,7 @@ import { ACCOUNT_ApplicationUserProvider } from 'src/app/services/custom/custom.
 	selector: 'app-user',
 	templateUrl: 'user.page.html',
 	styleUrls: ['user.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class UserPage extends PageBase {
@@ -77,10 +78,7 @@ export class UserPage extends PageBase {
 				)
 				.then((_) => {
 					this.env
-						.showLoading(
-							'Please wait for a few moments',
-							this.applicationUserService.deleteAccount(this.selectedItems.map((s) => s.Id).join(','))
-						)
+						.showLoading('Please wait for a few moments', this.applicationUserService.deleteAccount(this.selectedItems.map((s) => s.Id).join(',')))
 						.then((_) => {
 							this.removeSelectedItems();
 							this.env.showMessage('Deleted!', 'success');
@@ -108,7 +106,8 @@ export class UserPage extends PageBase {
 	}
 	async import(event) {
 		if (event.target.files.length == 0) return;
-		this.env.showLoading('Please wait for a few moments', this.applicationUserService.importUsers(event.target.files[0]))
+		this.env
+			.showLoading('Please wait for a few moments', this.applicationUserService.importUsers(event.target.files[0]))
 			.then((resp: any) => {
 				this.refresh();
 				if (resp.ErrorList && resp.ErrorList.length) {

@@ -1,5 +1,5 @@
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
-import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular';
+import { Component, ViewChild, ViewEncapsulation, ChangeDetectionStrategy } from '@angular/core';
+import { NavController, ModalController, AlertController, LoadingController } from '@ionic/angular/lazy';
 import { EnvService } from 'src/app/services/core/env.service';
 import { PageBase } from 'src/app/page-base';
 import { SYS_FormProvider, WEB_ContentProvider } from 'src/app/services/static/services.service';
@@ -11,6 +11,7 @@ import { lib } from 'src/app/services/static/global-functions';
 	templateUrl: 'help.page.html',
 	styleUrls: ['help.page.scss'],
 	encapsulation: ViewEncapsulation.None,
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class HelpPage extends PageBase {

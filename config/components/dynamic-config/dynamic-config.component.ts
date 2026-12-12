@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef, Input, Output, EventEmitter } from '@angular/core';
+import { Component, ChangeDetectorRef, Input, Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 import {
@@ -25,6 +25,7 @@ import { environment } from 'src/environments/environment';
 	selector: 'app-dynamic-config',
 	templateUrl: './dynamic-config.component.html',
 	styleUrls: ['./dynamic-config.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class DynamicConfigComponent extends PageBase {
@@ -262,8 +263,8 @@ export class DynamicConfigComponent extends PageBase {
 									c.items = [...this.brandList];
 									c.type = 'select';
 									c.bindValue = 'Id';
-									break;	
-								}
+									break;
+							}
 						}
 					} catch (error) {
 						console.log(error);

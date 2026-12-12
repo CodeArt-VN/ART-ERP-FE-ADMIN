@@ -6,9 +6,11 @@
 	<ion-refresher [disabled]="!pageConfig.refresher" [disabled]="!pageConfig.refresher" slot="fixed" (ionRefresh)="refresh($event)">
 		<ion-refresher-content></ion-refresher-content>
 	</ion-refresher>
-	<ion-fab *ngIf="pageConfig.isShowFeature" class="feature" vertical="top" horizontal="end" slot="fixed">
+	@if (pageConfig.isShowFeature) {
+	<ion-fab class="feature" vertical="top" horizontal="end" slot="fixed">
 		<div class="ion-padding"></div>
 	</ion-fab>
+	}
 	<app-data-table
 		class="box-shadow responsive"
 		[rows]="items"
@@ -45,7 +47,9 @@
 					</ion-avatar>
 					<div>
 						<span class="bold">{{i.FullName}}</span>
-						<small *ngIf="i.Code" class="no-warp"> {{i.Code}}</small>
+						@if (i.Code) {
+						<small class="no-warp"> {{i.Code}}</small>
+						}
 						<br />
 						{{i.Email}}
 					</div>
@@ -65,9 +69,11 @@
 			filterBindLabel="Name"
 		>
 			<ng-template let-i="row" datatable-cell-template>
-				<div *ngFor="let role of i?.Roles">
+				@for (role of i?.Roles; track role) {
+				<div>
 					<small class="no-warp"> {{ role.RoleId }}</small>
 				</div>
+				}
 			</ng-template>
 		</datatable-column>
 		<datatable-column
@@ -80,9 +86,11 @@
 			filterBindLabel="Name"
 		>
 			<ng-template let-i="row" datatable-cell-template>
-				<div *ngFor="let group of i?.Groups">
+				@for (group of i?.Groups; track group) {
+				<div>
 					<small class="no-warp"> {{ group.Code }}</small>
 				</div>
+				}
 			</ng-template>
 		</datatable-column>
 	</app-data-table>
